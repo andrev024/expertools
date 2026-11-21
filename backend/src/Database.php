@@ -61,6 +61,7 @@ class Database
                 if (PHP_SAPI === 'cli') {
                     throw $e;
                 }
+                error_log('Error de conexión a la base de datos: ' . $e->getMessage());
                 http_response_code(500);
                 die(json_encode(['error' => 'Error de conexión a la base de datos']));
             }

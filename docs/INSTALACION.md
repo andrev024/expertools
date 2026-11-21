@@ -136,6 +136,12 @@ DB_PASS=secreto-de-aiven
 DB_SSL_MODE=require
 ```
 
+Si el login devuelve `Error de conexión a la base de datos`, revisa los logs
+del servicio backend en Render para ver el error PDO específico. Verifica allí
+que `DB_DRIVER`, `DB_HOST`, `DB_PORT`, `DB_NAME` y `DB_USER` correspondan al
+servicio activo; no compartas `DB_PASS` ni publiques los logs si contienen
+datos sensibles.
+
 Si Aiven proporciona un certificado CA y se monta en el contenedor, añade
 `DB_SSL_CA_PATH` con su ruta y utiliza `DB_SSL_MODE=verify-full` para validar
 también el hostname. No cambies la conexión de producción hasta que el
