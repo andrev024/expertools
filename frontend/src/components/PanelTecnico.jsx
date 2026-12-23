@@ -6,7 +6,7 @@ import EditorRepuestos from './EditorRepuestos';
 import CambioEstadoAdmin from './CambioEstadoAdmin';
 import OrdenAcordeon from './OrdenAcordeon';
 import MenuAcciones from './MenuAcciones';
-import { abrirWhatsapp, textoSeguimiento, ENLACE_UBICACION, ENLACE_INSTAGRAM } from '../utils/whatsapp';
+import { abrirWhatsapp, ENLACE_UBICACION, ENLACE_INSTAGRAM } from '../utils/whatsapp';
 import { descargarFacturaOrden } from '../utils/pdf';
 import { formatearFechaBogota, parsearFechaBogota } from '../utils/fecha';
 
@@ -280,7 +280,6 @@ function PanelTecnico() {
         '',
         'Por favor confírmanos por este medio si autorizas la reparación, recuerda que la reparacion no inicia si no se recibe el abono en caso de que lo requiera.',
         '',
-        textoSeguimiento(orden?.codigo_seguimiento),
         '',
         `Instagram: ${ENLACE_INSTAGRAM}`,
         `Ubicación: ${ENLACE_UBICACION}`,
@@ -313,7 +312,6 @@ function PanelTecnico() {
             'Confirmamos que autorizaste la reparación. Ya estamos trabajando en tu equipo.',
             '',
             `- Código: ${orden.codigo_seguimiento}`,
-            textoSeguimiento(orden.codigo_seguimiento),
           ].join('\n');
           abrirWhatsapp(ventanaWhatsapp, orden.cliente_telefono, mensaje);
         }

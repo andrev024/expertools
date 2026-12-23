@@ -13,7 +13,7 @@ import {
   normalizarTextoFiltro,
   normalizarTipoOrden,
 } from '../utils/textoUI';
-import { abrirWhatsapp, textoSeguimiento, ENLACE_UBICACION, ENLACE_INSTAGRAM, formatearAccesorios } from '../utils/whatsapp';
+import { abrirWhatsapp, ENLACE_UBICACION, ENLACE_INSTAGRAM, formatearAccesorios } from '../utils/whatsapp';
 import { descargarFacturaOrden, obtenerCotizacionOrden } from '../utils/pdf';
 import { formatearFechaBogota, parsearFechaBogota } from '../utils/fecha';
 
@@ -164,7 +164,6 @@ function PanelRecepcion() {
       '',
       'Gracias por confiar en TOOL360. Por favor, acércate a nuestras instalaciones para recoger tu equipo.',
       '',
-      textoSeguimiento(orden.codigo_seguimiento),
       '',
       `Instagram: ${ENLACE_INSTAGRAM}`,
       `Ubicación: ${ENLACE_UBICACION}`,
@@ -174,7 +173,7 @@ function PanelRecepcion() {
   }
 
   // Al crear la orden, el cliente recibe de inmediato un WhatsApp con la
-  // información de recepción y el link para hacerle seguimiento.
+  // información de recepción y su código de seguimiento.
   function abrirAvisoCreacion(orden, ventanaWhatsapp) {
     const mensaje = [
       `Hola ${orden.cliente_nombre || orden.cliente_empresa || 'cliente'}, te contactamos desde TOOL360.`,
@@ -187,7 +186,6 @@ function PanelRecepcion() {
       '',
       'Te avisaremos por este medio cuando tengamos el diagnóstico y la cotización.',
       '',
-      textoSeguimiento(orden.codigo_seguimiento),
       '',
       `Instagram: ${ENLACE_INSTAGRAM}`,
       `Ubicación: ${ENLACE_UBICACION}`,
@@ -261,7 +259,6 @@ function PanelRecepcion() {
             'Confirmamos que autorizaste la reparación. Ya estamos trabajando en tu equipo.',
             '',
             `- Código: ${orden.codigo_seguimiento}`,
-            textoSeguimiento(orden.codigo_seguimiento),
           ].join('\n');
           abrirWhatsapp(ventanaWhatsapp, orden.cliente_telefono, mensaje);
         }

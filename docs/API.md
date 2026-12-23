@@ -42,7 +42,7 @@ La configuración de marca y los logos también se limitan a la ferretería del
 JWT. Los archivos se almacenan en un bucket privado de Cloudflare R2; el
 backend los sirve solo a usuarios autenticados de esa cuenta. Recepción y
 administradores pueden editar la marca; técnicos pueden leerla para generar
-comprobantes.
+comprobantes. La respuesta de `marca.php` incluye el `slug` de la ferretería.
 
 El seguimiento público no requiere JWT y solo devuelve la información prevista
 para el cliente. Los enlaces incluyen el `slug` de la ferretería para distinguir

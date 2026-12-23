@@ -3,7 +3,6 @@ import autoTable from 'jspdf-autotable';
 import { apiFetch, apiFetchBlob } from '../api';
 import { formatearEstado, formatearTipoOrden } from './textoUI';
 import { formatearFechaBogota } from './fecha';
-import { enlaceSeguimiento } from './whatsapp';
 
 const MARGEN = 10;
 const ANCHO_PAGINA = 297;
@@ -81,10 +80,18 @@ export async function generarFacturaOrdenPdf({ orden, cotizacion }) {
   doc.setFont(undefined, 'bold');
   doc.setFontSize(15);
   doc.setTextColor(...COLOR_TEXTO);
-  doc.text(marca.nombre_comercial || 'Tool360', 55, 13);
+  doc.text(marca.nombre_comercial || 'TOOL360', 55, 13);
   doc.setFont(undefined, 'normal');
-  doc.setFontSize(8);
-  doc.text([marca.telefono, marca.direccion].filter(Boolean).join(' · '), 55, 19, { maxWidth: 105 });
+  if (marca.slug === 'expertools') {
+    doc.setFontSize(7);
+    doc.text('Juan Felipe Piragauta Caceres', 55, 18);
+    doc.text('Fundador | Director Comercial y Técnico', 55, 22);
+    doc.text('320 350 0815 · jfelipe.pr@gmail.com', 55, 26);
+    doc.text('Servicio técnico a domicilio', 55, 30);
+  } else {
+    doc.setFontSize(8);
+    doc.text([marca.telefono, marca.direccion].filter(Boolean).join(' · '), 55, 19, { maxWidth: 105 });
+  }
 
   doc.setFont(undefined, 'bold');
   doc.setFontSize(13);
@@ -171,7 +178,7 @@ export async function generarFacturaOrdenPdf({ orden, cotizacion }) {
   doc.text(lineasDictamen, MARGEN + 3, y + 4.5);
   y += altoDictamen + 3;
 
-  y = dibujarTituloSeccion(doc, 'Repuestos y servicios · Alternativa 1', y);
+  y = dibujarTituloSeccion(doc, 'Repuestos y servicios', y);
   const repuestos = Array.isArray(cotizacion?.repuestos) ? cotizacion.repuestos : [];
   const filasRepuestos = repuestos.length
     ? repuestos.map((repuesto, indice) => [
@@ -211,9 +218,9 @@ export async function generarFacturaOrdenPdf({ orden, cotizacion }) {
   const iva = Number(cotizacion?.iva ?? Math.round(subtotal * ivaPorcentaje) / 100);
   const total = Number(cotizacion?.monto ?? subtotal + iva);
   const filasTotales = [
-    ['Subtotal opción 1', formatearMoneda(subtotal)],
+    ['Subtotal', formatearMoneda(subtotal)],
     [`IVA (${ivaPorcentaje}%)`, formatearMoneda(iva)],
-    ['Total opción 1', formatearMoneda(total)],
+    ['Total', formatearMoneda(total)],
   ];
   if (Number(cotizacion?.abono || 0) > 0) {
     filasTotales.push(['Abono requerido', formatearMoneda(cotizacion.abono)]);
@@ -233,7 +240,7 @@ export async function generarFacturaOrdenPdf({ orden, cotizacion }) {
       1: { cellWidth: 44, halign: 'right' },
     },
     didParseCell(data) {
-      if (data.row.index === filasTotales.length - 1 && data.row.raw?.[0] === 'Total opción 1') {
+      if (data.row.index === filasTotales.length - 1 && data.row.raw?.[0] === 'Total') {
         data.cell.styles.fillColor = [231, 244, 242];
         data.cell.styles.fontStyle = 'bold';
       }
@@ -252,10 +259,6 @@ export async function generarFacturaOrdenPdf({ orden, cotizacion }) {
   doc.setTextColor(...COLOR_TEXTO);
   doc.text('Firma / autorización del cliente', MARGEN, y + 5);
   doc.text('Responsable técnico', 165, y + 5);
-  doc.setFontSize(7);
-  doc.setTextColor(90);
-  doc.text(`Seguimiento: ${enlaceSeguimiento(orden.codigo_seguimiento)}`, MARGEN, y + 12, { maxWidth: ANCHO_CONTENIDO });
-
   return doc;
 }
 

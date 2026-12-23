@@ -13,7 +13,7 @@ $metodo = $_SERVER['REQUEST_METHOD'];
 
 if ($metodo === 'GET') {
     $stmt = $pdo->prepare(
-        'SELECT nombre_comercial, telefono, direccion, logo_key IS NOT NULL AS tiene_logo
+        'SELECT slug, nombre_comercial, telefono, direccion, logo_key IS NOT NULL AS tiene_logo
          FROM ferreteria WHERE id = ?'
     );
     $stmt->execute([$ferreteriaId]);
