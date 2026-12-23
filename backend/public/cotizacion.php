@@ -256,16 +256,25 @@ function responderCotizacion(\PDO $pdo, object $usuarioAuth): void
 
         $estadoCotizacion = $respuesta === 'aprobada' ? 'aprobada' : 'rechazada';
         $stmtAbono = $pdo->prepare(
-            'SELECT co.abono
+            'SELECT co.id, co.abono
              FROM cotizacion co
              JOIN orden_servicio os ON os.id = co.orden_id
              JOIN articulo a ON a.id = os.articulo_id
              JOIN cliente c ON c.id = a.cliente_id
              WHERE co.orden_id = ? AND c.ferreteria_id = ?
-             ORDER BY co.id DESC LIMIT 1'
+             ORDER BY co.id DESC LIMIT 1
+             FOR UPDATE'
         );
         $stmtAbono->execute([$ordenId, (int) $usuarioAuth->ferreteria_id]);
-        $abonoRequerido = (float) ($stmtAbono->fetchColumn() ?: 0);
+        $cotizacion = $stmtAbono->fetch();
+        if (!$cotizacion) {
+            $pdo->rollBack();
+            http_response_code(404);
+            echo json_encode(['error' => 'La orden no tiene una cotización registrada']);
+            return;
+        }
+
+        $abonoRequerido = (float) $cotizacion['abono'];
         $nuevoEstadoOrden = $respuesta === 'aprobada'
             ? ($abonoRequerido > 0
                 ? 'esperando_abono'
@@ -274,8 +283,8 @@ function responderCotizacion(\PDO $pdo, object $usuarioAuth): void
 
         $pdo->prepare(
             'UPDATE cotizacion SET estado = ?, canal_aprobacion = ?, fecha_respuesta = NOW()
-             WHERE orden_id = ? ORDER BY id DESC LIMIT 1'
-        )->execute([$estadoCotizacion, $canal, $ordenId]);
+             WHERE id = ? AND orden_id = ?'
+        )->execute([$estadoCotizacion, $canal, $cotizacion['id'], $ordenId]);
 
         $pdo->prepare('UPDATE orden_servicio SET estado_actual = ? WHERE id = ?')
             ->execute([$nuevoEstadoOrden, $ordenId]);
@@ -289,6 +298,7 @@ function responderCotizacion(\PDO $pdo, object $usuarioAuth): void
         echo json_encode(['orden_id' => $ordenId, 'estado_nuevo' => $nuevoEstadoOrden]);
     } catch (\Exception $e) {
         $pdo->rollBack();
+        error_log('Error al registrar respuesta de cotización: ' . $e->getMessage());
         http_response_code(500);
         echo json_encode(['error' => 'No se pudo registrar la respuesta']);
     }
