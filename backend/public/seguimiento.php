@@ -21,7 +21,7 @@ $pdo = Database::getConnection();
 // Los códigos numéricos se mantienen para compatibilidad. Sin slug se prueban
 // contra el prefijo de cada ferretería para no asumir que pertenecen a Expertools.
 if ($codigoNumerico) {
-    $consecutivo = str_pad($codigo, 4, '0', STR_PAD_LEFT);
+    $consecutivo = $codigo;
     if ($ferreteriaSlug !== '') {
         $stmtPrefijo = $pdo->prepare('SELECT codigo_prefijo FROM ferreteria WHERE slug = ?');
         $stmtPrefijo->execute([$ferreteriaSlug]);
@@ -31,6 +31,8 @@ if ($codigoNumerico) {
             echo json_encode(['error' => 'Ferretería no encontrada']);
             exit;
         }
+        $digitos = $prefijo === 'TL-' ? 3 : 4;
+        $consecutivo = str_pad($codigo, $digitos, '0', STR_PAD_LEFT);
         $codigo = $prefijo . $consecutivo;
     }
 } else {
@@ -50,13 +52,16 @@ if ($ferreteriaSlug !== '') {
     $ordenes = $stmt->fetchAll();
 } elseif ($codigoNumerico) {
     $stmt = $pdo->prepare(
-        'SELECT os.id, os.codigo_seguimiento, os.estado_actual, os.fecha_ingreso,
+        "SELECT os.id, os.codigo_seguimiento, os.estado_actual, os.fecha_ingreso,
                 os.fecha_entrega, f.slug AS ferreteria_slug,
                 f.nombre_comercial AS ferreteria_nombre
          FROM orden_servicio os
          JOIN ferreteria f ON f.id = os.ferreteria_id
-         WHERE os.codigo_seguimiento = CONCAT(f.codigo_prefijo, ?)
-         LIMIT 2'
+         WHERE os.codigo_seguimiento = CONCAT(
+             f.codigo_prefijo,
+             LPAD(?, CASE WHEN f.codigo_prefijo = 'TL-' THEN 3 ELSE 4 END, '0')
+         )
+         LIMIT 2"
     );
     $stmt->execute([$consecutivo]);
     $ordenes = $stmt->fetchAll();
@@ -77,11 +82,14 @@ if ($ferreteriaSlug !== '') {
 if (count($ordenes) > 1) {
     if ($codigoNumerico && $ferreteriaSlug === '') {
         $stmtFerreterias = $pdo->prepare(
-            'SELECT DISTINCT f.slug, f.nombre_comercial
+            "SELECT DISTINCT f.slug, f.nombre_comercial
              FROM orden_servicio os
              JOIN ferreteria f ON f.id = os.ferreteria_id
-             WHERE os.codigo_seguimiento = CONCAT(f.codigo_prefijo, ?)
-             ORDER BY f.nombre_comercial, f.slug'
+             WHERE os.codigo_seguimiento = CONCAT(
+                 f.codigo_prefijo,
+                 LPAD(?, CASE WHEN f.codigo_prefijo = 'TL-' THEN 3 ELSE 4 END, '0')
+             )
+             ORDER BY f.nombre_comercial, f.slug"
         );
         $stmtFerreterias->execute([$consecutivo]);
     } else {
@@ -136,7 +144,7 @@ $historial = $stmtHistorial->fetchAll();
 // vea el detalle (dictamen, repuestos con su precio y el total) en su
 // línea de tiempo, no solo el nombre del estado.
 $stmtCotizacion = $pdo->prepare(
-    'SELECT dictamen, repuestos, monto, subtotal, abono, estado, fecha_respuesta
+    'SELECT dictamen, repuestos, monto, subtotal, iva, iva_porcentaje, abono, estado, fecha_respuesta
      FROM cotizacion WHERE orden_id = ? ORDER BY id DESC LIMIT 1'
 );
 $stmtCotizacion->execute([$orden['id']]);
@@ -156,6 +164,9 @@ if ($cotizacion) {
             $repuestos
         ),
         'total' => $cotizacion['monto'],
+        'subtotal' => $cotizacion['subtotal'],
+        'iva' => $cotizacion['iva'],
+        'iva_porcentaje' => $cotizacion['iva_porcentaje'],
         'abono' => $cotizacion['abono'],
         'estado' => $cotizacion['estado'],
     ];

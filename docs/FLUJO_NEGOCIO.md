@@ -18,4 +18,4 @@ Cada cambio importante queda registrado en el historial con fecha, usuario y com
 
 ## Cotizaciones
 
-Una cotizacion puede incluir diagnostico, repuestos, cantidades, precios, monto total y abono. Actualmente el total corresponde al subtotal; el campo historico de IVA permanece en la base de datos con valor `0` para mantener compatibilidad con las migraciones existentes.
+Una cotizacion puede incluir diagnostico, repuestos, cantidades, precios, monto total y abono. El IVA es opcional: por defecto se aplica `0 %`, y recepcion tecnica puede indicar un porcentaje entre `0` y `100`. El total corresponde al subtotal mas el IVA calculado; las cotizaciones existentes conservan el porcentaje predeterminado de `0 %`.

@@ -63,7 +63,7 @@ function Seguimiento({ embebido = false }) {
     <div className={embebido ? 'tracking-embedded' : 'tracking-page min-vh-100 bg-light'}>
       {!embebido && (
         <header className="public-header container-fluid border-bottom bg-white">
-          <a href="https://expertools.com.co" className="brand d-flex align-items-center text-decoration-none"><img className="brand-logo" src="/logo-expertools.png" alt="Expertools" /></a>
+          <a href="https://expertools.com.co" className="brand d-flex align-items-center text-decoration-none"><img className="brand-logo" src="/logo-expertools.png" alt="Tool360" /></a>
         </header>
       )}
       <main className={embebido ? 'tracking-main tracking-main-embedded container-fluid p-0' : 'tracking-main container py-5'}>
@@ -77,7 +77,7 @@ function Seguimiento({ embebido = false }) {
               <input
                 className="form-control"
                 type="text"
-                placeholder="Ej: OT-A-0600"
+                placeholder="Ej: TL-000"
                 value={codigo}
                 onChange={(e) => {
                   setCodigo(e.target.value);
@@ -160,6 +160,14 @@ function Seguimiento({ embebido = false }) {
                             </li>
                           ))}
                         </ul>
+                      )}
+                      {Number(resultado.cotizacion.iva_porcentaje) > 0 && (
+                        <>
+                          <p className="mb-1 text-secondary">Subtotal: ${Number(resultado.cotizacion.subtotal || 0).toLocaleString('es-CO')}</p>
+                          <p className="mb-1 text-secondary">
+                            IVA ({Number(resultado.cotizacion.iva_porcentaje)}%): ${Number(resultado.cotizacion.iva || 0).toLocaleString('es-CO')}
+                          </p>
+                        </>
                       )}
                       <p className="mb-1"><strong>Total: ${Number(resultado.cotizacion.total || 0).toLocaleString('es-CO')}</strong></p>
                       {Number(resultado.cotizacion.abono) > 0 && (

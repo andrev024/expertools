@@ -22,8 +22,9 @@ class GeneradorCodigo
             throw new \RuntimeException('No se encontró la ferretería para generar el código');
         }
 
+        $prefijo = (string) $ferreteria['codigo_prefijo'];
         $consecutivo = (int) $ferreteria['siguiente_consecutivo'];
-        if ($consecutivo < 1) {
+        if ($consecutivo < 0 || ($consecutivo === 0 && $prefijo !== 'TL-')) {
             throw new \RuntimeException('El consecutivo configurado para la ferretería no es válido');
         }
 
@@ -32,16 +33,17 @@ class GeneradorCodigo
         );
         $update->execute([$consecutivo + 1, $ferreteriaId]);
 
-        return self::formatearCodigo((string) $ferreteria['codigo_prefijo'], $consecutivo);
+        return self::formatearCodigo($prefijo, $consecutivo);
     }
 
     public static function formatearCodigo(string $prefijo, int $consecutivo): string
     {
-        if ($prefijo === '' || $consecutivo < 1) {
+        if ($prefijo === '' || $consecutivo < 0 || ($consecutivo === 0 && $prefijo !== 'TL-')) {
             throw new \InvalidArgumentException('El prefijo y el consecutivo deben ser válidos');
         }
 
-        $codigo = $prefijo . str_pad((string) $consecutivo, 4, '0', STR_PAD_LEFT);
+        $digitos = $prefijo === 'TL-' ? 3 : 4;
+        $codigo = $prefijo . str_pad((string) $consecutivo, $digitos, '0', STR_PAD_LEFT);
         if (strlen($codigo) > 20) {
             throw new \InvalidArgumentException('El código excede el tamaño permitido por la base de datos');
         }

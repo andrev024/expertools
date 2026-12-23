@@ -92,6 +92,7 @@ CREATE TABLE cotizacion (
     abono numeric(12,2) NOT NULL DEFAULT 0.00,
     subtotal numeric(12,2),
     iva numeric(12,2) DEFAULT 0.00,
+    iva_porcentaje numeric(5,2) NOT NULL DEFAULT 0.00,
     canal_aprobacion varchar(20),
     estado varchar(20) NOT NULL DEFAULT 'pendiente',
     fecha_registro timestamptz DEFAULT CURRENT_TIMESTAMP,

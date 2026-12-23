@@ -13,8 +13,8 @@ import { API_BASE } from './api';
 
 function Marca() {
   return (
-    <Link to="/panel" className="brand text-decoration-none" aria-label="Expertools">
-      <img className="brand-logo" src="/logo-expertools.png" alt="Expertools" />
+    <Link to="/panel" className="brand text-decoration-none" aria-label="Tool360">
+      <img className="brand-logo" src="/logo-expertools.png" alt="Tool360" />
     </Link>
   );
 }

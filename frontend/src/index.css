@@ -186,8 +186,8 @@ h2 { font-size: 1.45rem; }
 .site-header .brand { min-width: 0; flex: 0 0 auto; }
 .site-footer { border-top: 1px solid var(--border); margin-top: 32px; color: var(--ink-soft); }
 .brand-mark { background: var(--accent); box-shadow: none; border-radius: 8px; }
-.brand-logo { display: block; width: 170px; height: 64px; object-fit: contain; }
-.auth-logo { display: block; width: 230px; height: 100px; object-fit: contain; object-position: left center; }
+.brand-logo { display: block; width: 220px; height: 90px; object-fit: contain; }
+.auth-logo { display: block; width: 280px; height: 150px; object-fit: contain; object-position: left center; }
 .brand-copy strong, .auth-brand strong { letter-spacing: 1.3px; }
 .header-actions { display: flex; align-items: center; justify-content: flex-end; min-width: 0; gap: 22px; }
 .users-link { color: var(--accent-dark); font-weight: 700; text-decoration: none; padding: 7px 11px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent-soft); }
@@ -549,8 +549,8 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--acce
   .site-header, .public-header { padding: 14px 16px; gap: 12px; }
   .site-header { grid-template-columns: 1fr; row-gap: 8px; }
   .site-header .brand { justify-self: start; }
-  .brand-logo { width: 142px; height: 50px; }
-  .auth-logo { width: 200px; height: 86px; }
+  .brand-logo { width: 170px; height: 72px; }
+  .auth-logo { width: 240px; height: 128px; }
   .auth-layout { display: block; }
   .auth-hero { margin-bottom: 32px; }
   .page-content { padding: 32px 20px 60px; }

@@ -199,14 +199,15 @@ function listarOrdenes(\PDO $pdo, int $ferreteriaId): void
         $stmt = $pdo->prepare(
                 "SELECT os.id, os.codigo_seguimiento, os.tipo, os.estado_actual, os.fecha_ingreso,
                     COALESCE((SELECT MAX(h.fecha) FROM historial_estado h WHERE h.orden_id = os.id), os.fecha_ingreso) AS estado_desde,
-                    a.tipo AS articulo_tipo, a.marca, a.modelo,
+                    a.tipo AS articulo_tipo, a.marca, a.modelo, a.serial AS articulo_serial,
                     {$agregadorJson} AS accesorios,
                     COALESCE(os.ubicacion_actual, (SELECT {$extraerUbicacion}
                               FROM historial_estado h
                               WHERE h.orden_id = os.id AND h.comentario LIKE '%Ubicacion:%'
                               ORDER BY h.fecha DESC LIMIT 1), '') AS ubicacion,
                     c.nombre AS cliente_nombre, c.empresa AS cliente_empresa, c.telefono AS cliente_telefono, c.telefono_2 AS cliente_telefono_2,
-                    c.correo AS cliente_correo, c.cedula AS cliente_cedula
+                    c.correo AS cliente_correo, c.cedula AS cliente_cedula,
+                    c.direccion AS cliente_direccion
              FROM orden_servicio os
              JOIN articulo a ON a.id = os.articulo_id
              JOIN cliente c ON c.id = a.cliente_id

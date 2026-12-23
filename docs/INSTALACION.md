@@ -52,6 +52,18 @@ Antes de aplicarla en producción:
 
 No ejecutes esta migración desde Terraform ni desde el arranque de la API.
 
+### Formato Tool360 y consecutivo TL
+
+Después de respaldar la base activa, aplica una sola vez
+`database/migration_v7_tool360_formato.sql` en MySQL o
+`database/migration_v7_tool360_formato_postgresql.sql` en PostgreSQL, según el
+motor de la base activa. La migración agrega el porcentaje de IVA opcional a
+las cotizaciones y cambia el prefijo de la cuenta `expertools` a `TL-`.
+Calcula el siguiente número desde las órdenes `TL-*` existentes; si no existen,
+la primera orden será `TL-000`. Los códigos históricos no se modifican.
+Verifica el prefijo y el contador en `ferreteria` antes de volver a habilitar
+las escrituras. No ejecutes ambas migraciones sobre la misma base.
+
 ### Crear la cuenta y el primer administrador
 
 Después de aplicar y verificar la migración multiempresa en la base destino,

@@ -86,6 +86,15 @@ function repuestoManoObraInicial(tipoArticulo) {
   };
 }
 
+function calcularTotalesCotizacion(repuestos, ivaPorcentaje) {
+  const subtotal = repuestos.reduce(
+    (total, repuesto) => total + (Number(repuesto.cantidad || 0) * Number(repuesto.montoUnitario || 0)),
+    0,
+  );
+  const iva = Math.round(subtotal * (Number(ivaPorcentaje || 0) / 100) * 100) / 100;
+  return { subtotal, iva, monto: subtotal + iva };
+}
+
 function PanelTecnico() {
   const [ordenes, setOrdenes] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -170,6 +179,11 @@ function PanelTecnico() {
     return [repuestoManoObraInicial(orden?.articulo_tipo)];
   }
 
+  function obtenerTotalesCotizacion(ordenId) {
+    const repuestos = obtenerRepuestos(ordenId).filter((repuesto) => String(repuesto.referencia || '').trim());
+    return calcularTotalesCotizacion(repuestos, formsCotizacion[ordenId]?.iva_porcentaje);
+  }
+
   function actualizarRepuesto(ordenId, indice, campo, valor) {
     const repuestos = obtenerRepuestos(ordenId).map((repuesto, posicion) => (
       posicion === indice ? { ...repuesto, [campo]: valor } : repuesto
@@ -212,12 +226,15 @@ function PanelTecnico() {
       return;
     }
 
-    const montoTotal = repuestos.reduce(
-      (total, repuesto) => total + (Number(repuesto.cantidad) * Number(repuesto.montoUnitario)),
-      0,
-    );
+    const ivaIngresado = Number(form.iva_porcentaje || 0);
+    if (!Number.isFinite(ivaIngresado) || ivaIngresado < 0 || ivaIngresado > 100) {
+      setError('El IVA debe estar entre 0 y 100 por ciento');
+      return;
+    }
+    const ivaPorcentaje = Math.round(ivaIngresado * 100) / 100;
+    const { subtotal, iva, monto: montoTotal } = calcularTotalesCotizacion(repuestos, ivaPorcentaje);
     if (Number(form.abono || 0) > montoTotal) {
-      setError('El abono no puede ser mayor que el total cotizado');
+      setError('El abono no puede ser mayor que el total cotizado, incluido el IVA');
       return;
     }
     const ventanaWhatsapp = window.open('', '_blank');
@@ -229,12 +246,20 @@ function PanelTecnico() {
           orden_id: ordenId,
           repuestos: JSON.stringify(repuestos),
           dictamen: form.dictamen,
-          monto: montoTotal,
+          iva_porcentaje: ivaPorcentaje,
           abono: Number(form.abono || 0),
         }),
       });
       if (orden) {
-        const cotizacion = { dictamen: form.dictamen, repuestos, monto: montoTotal, abono: Number(form.abono || 0) };
+        const cotizacion = {
+          dictamen: form.dictamen,
+          repuestos,
+          subtotal,
+          iva,
+          iva_porcentaje: ivaPorcentaje,
+          monto: montoTotal,
+          abono: Number(form.abono || 0),
+        };
         await descargarFacturaOrden({ orden, cotizacion, sufijo: 'cotizacion' });
       }
       const mensaje = [
@@ -248,6 +273,8 @@ function PanelTecnico() {
         ...(repuestos.length
           ? repuestos.map((repuesto) => `  - ${repuesto.referencia} (x${repuesto.cantidad})${repuesto.descripcion ? ` - ${repuesto.descripcion}` : ''}: $${(Number(repuesto.cantidad) * Number(repuesto.montoUnitario)).toLocaleString('es-CO')}`)
           : ['  - No requiere repuestos']),
+        `- Subtotal: $${subtotal.toLocaleString('es-CO')}`,
+        ivaPorcentaje > 0 ? `- IVA (${ivaPorcentaje}%): $${iva.toLocaleString('es-CO')}` : '',
         `- Total: $${montoTotal.toLocaleString('es-CO')}`,
         Number(form.abono || 0) > 0 ? `- Abono requerido: $${Number(form.abono).toLocaleString('es-CO')}` : '',
         '',
@@ -445,11 +472,27 @@ function PanelTecnico() {
                     </div>
                   </div>
                 ))}
+                <div className="mb-2">
+                  <label className="form-label fw-semibold" htmlFor={`iva-${orden.id}`}>IVA opcional (%)</label>
+                  <input
+                    id={`iva-${orden.id}`}
+                    className="form-control"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value={formsCotizacion[orden.id]?.iva_porcentaje ?? 0}
+                    onChange={(e) => actualizarFormCotizacion(orden.id, 'iva_porcentaje', e.target.value)}
+                  />
+                </div>
+                <p className="mb-1">Subtotal: ${obtenerTotalesCotizacion(orden.id).subtotal.toLocaleString('es-CO')}</p>
+                {Number(formsCotizacion[orden.id]?.iva_porcentaje || 0) > 0 && (
+                  <p className="mb-1">
+                    IVA ({Number(formsCotizacion[orden.id].iva_porcentaje)}%): ${obtenerTotalesCotizacion(orden.id).iva.toLocaleString('es-CO')}
+                  </p>
+                )}
                 <p className="fw-semibold">
-                  Total: ${(obtenerRepuestos(orden.id)
-                    .filter((repuesto) => repuesto.referencia.trim())
-                    .reduce((total, repuesto) => total + (Number(repuesto.cantidad || 0) * Number(repuesto.montoUnitario || 0)), 0))
-                    .toLocaleString('es-CO')}
+                  Total: ${obtenerTotalesCotizacion(orden.id).monto.toLocaleString('es-CO')}
                 </p>
                 <input
                   className="form-control mb-2"

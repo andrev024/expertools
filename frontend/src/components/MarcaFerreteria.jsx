@@ -157,7 +157,11 @@ function MarcaFerreteria() {
 
           <div className="card card-body shadow-sm border-0">
             <h3 className="h5">Logo para los PDF</h3>
-            {logoUrl && <img src={logoUrl} alt={`Logo de ${marca.nombre_comercial}`} style={{ maxWidth: '240px', maxHeight: '120px', objectFit: 'contain' }} />}
+            <img
+              src={logoUrl || '/logo-expertools.png'}
+              alt={`Logo de ${marca.nombre_comercial || 'Tool360'}`}
+              style={{ maxWidth: '240px', maxHeight: '120px', objectFit: 'contain' }}
+            />
             <form onSubmit={subirLogo} className="mt-3">
               <label className="form-label fw-semibold" htmlFor="logo-ferreteria">Archivo PNG o JPEG (máximo 2 MB)</label>
               <input

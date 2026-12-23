@@ -19,6 +19,12 @@ class GeneradorCodigoTest extends TestCase
         $this->assertSame('OT-A-0600', $codigo);
     }
 
+    public function testGeneraElPrimerCodigoTool360(): void
+    {
+        $this->assertSame('TL-000', GeneradorCodigo::formatearCodigo('TL-', 0));
+        $this->assertSame('TL-001', GeneradorCodigo::formatearCodigo('TL-', 1));
+    }
+
     public function testConsecutivoDeMasDeCuatroDigitosNoSeTrunca(): void
     {
         $codigo = GeneradorCodigo::formatearCodigo('OT-A-', 12345);

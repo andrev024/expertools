@@ -67,6 +67,8 @@ function mensajeCotizacion(orden, cotizacion) {
     ...(repuestos.length
       ? repuestos.map((repuesto) => `  - ${repuesto.referencia} (x${repuesto.cantidad})${repuesto.descripcion ? ` - ${repuesto.descripcion}` : ''}: $${(Number(repuesto.cantidad) * Number(repuesto.montoUnitario)).toLocaleString('es-CO')}`)
       : ['  - No requiere repuestos']),
+    Number(cotizacion.iva_porcentaje) > 0 ? `- Subtotal: $${Number(cotizacion.subtotal || 0).toLocaleString('es-CO')}` : '',
+    Number(cotizacion.iva_porcentaje) > 0 ? `- IVA (${Number(cotizacion.iva_porcentaje)}%): $${Number(cotizacion.iva || 0).toLocaleString('es-CO')}` : '',
     `- Total: $${Number(cotizacion.monto || 0).toLocaleString('es-CO')}`,
     Number(cotizacion.abono || 0) > 0 ? `- Abono requerido: $${Number(cotizacion.abono).toLocaleString('es-CO')}` : '',
     '',

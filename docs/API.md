@@ -71,3 +71,7 @@ contiene la orden que coincide con ambos valores. Para un código compuesto
 solo por números y sin slug, la API busca ese consecutivo con el prefijo de
 cada ferretería; si encuentra varias coincidencias, también permite elegir la
 correcta.
+
+Las cotizaciones aceptan el campo opcional `iva_porcentaje` (de `0` a `100`);
+si se omite, se usa `0`. La respuesta contiene `subtotal`, `iva`,
+`iva_porcentaje` y `monto` (subtotal más IVA).

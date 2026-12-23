@@ -4,6 +4,7 @@ require_once __DIR__ . '/../src/bootstrap.php';
 
 use App\Database;
 use App\Middleware;
+use App\CalculadoraCotizacion;
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -36,7 +37,7 @@ function obtenerCotizacion(\PDO $pdo, int $ferreteriaId): void
     }
 
     $stmt = $pdo->prepare(
-        'SELECT co.repuestos, co.dictamen, co.monto, co.subtotal, co.abono, co.estado
+        'SELECT co.repuestos, co.dictamen, co.monto, co.subtotal, co.iva, co.iva_porcentaje, co.abono, co.estado
          FROM cotizacion co
          JOIN orden_servicio os ON os.id = co.orden_id
          JOIN articulo a ON a.id = os.articulo_id
@@ -65,6 +66,14 @@ function registrarCotizacion(\PDO $pdo, object $usuarioAuth): void
     $repuestos = $datos['repuestos'] ?? null;
     $dictamen = $datos['dictamen'] ?? null;
     $abono = max(0, (float) ($datos['abono'] ?? 0));
+    $ivaPorcentaje = $datos['iva_porcentaje'] ?? 0;
+
+    if (!is_numeric($ivaPorcentaje) || !is_finite((float) $ivaPorcentaje) || (float) $ivaPorcentaje < 0 || (float) $ivaPorcentaje > 100) {
+        http_response_code(400);
+        echo json_encode(['error' => 'iva_porcentaje debe estar entre 0 y 100']);
+        return;
+    }
+    $ivaPorcentaje = round((float) $ivaPorcentaje, 2);
 
     $listaRepuestos = json_decode($repuestos ?: '[]', true);
     if (!is_array($listaRepuestos)) {
@@ -72,16 +81,31 @@ function registrarCotizacion(\PDO $pdo, object $usuarioAuth): void
     }
     $subtotal = 0;
     foreach ($listaRepuestos as &$repuesto) {
-        $cantidad = (int) ($repuesto['cantidad'] ?? 0);
-        $montoUnitario = (float) ($repuesto['montoUnitario'] ?? 0);
+        $cantidadIngresada = $repuesto['cantidad'] ?? 0;
+        $precioIngresado = $repuesto['montoUnitario'] ?? 0;
+        if (
+            !is_numeric($cantidadIngresada)
+            || !is_numeric($precioIngresado)
+            || !is_finite((float) $precioIngresado)
+            || (float) $cantidadIngresada < 0
+            || (float) $precioIngresado < 0
+        ) {
+            http_response_code(400);
+            echo json_encode(['error' => 'La cantidad y el precio de los repuestos deben ser válidos y no negativos']);
+            return;
+        }
+        $cantidad = (int) $cantidadIngresada;
+        $montoUnitario = (float) $precioIngresado;
         $repuesto['cantidad'] = $cantidad;
         $repuesto['montoUnitario'] = $montoUnitario;
         $repuesto['total'] = $cantidad * $montoUnitario;
         $subtotal += $repuesto['total'];
     }
     unset($repuesto);
-    $iva = 0;
-    $monto = round($subtotal, 2);
+    $totales = CalculadoraCotizacion::calcularTotales($subtotal, $ivaPorcentaje);
+    $subtotal = $totales['subtotal'];
+    $iva = $totales['iva'];
+    $monto = $totales['monto'];
     $repuestos = json_encode($listaRepuestos, JSON_UNESCAPED_UNICODE);
 
     if (!$ordenId || !$dictamen) {
@@ -117,10 +141,10 @@ function registrarCotizacion(\PDO $pdo, object $usuarioAuth): void
         }
         $stmtCotizacion = $pdo->prepare(
             "INSERT INTO cotizacion
-                (orden_id, repuestos, dictamen, monto, subtotal, iva, abono, estado)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 'pendiente')"
+                (orden_id, repuestos, dictamen, monto, subtotal, iva, iva_porcentaje, abono, estado)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pendiente')"
         );
-        $stmtCotizacion->execute([$ordenId, $repuestos, $dictamen, $monto, $subtotal, $iva, $abono]);
+        $stmtCotizacion->execute([$ordenId, $repuestos, $dictamen, $monto, $subtotal, $iva, $ivaPorcentaje, $abono]);
         $cotizacionId = Database::getLastInsertId($pdo, 'cotizacion');
 
         $stmtDetalle = $pdo->prepare(
@@ -168,6 +192,7 @@ function registrarCotizacion(\PDO $pdo, object $usuarioAuth): void
             'estado_nuevo' => $estadoInicial,
             'subtotal' => $subtotal,
             'iva' => $iva,
+            'iva_porcentaje' => $ivaPorcentaje,
             'monto' => $monto,
         ]);
     } catch (\Exception $e) {
@@ -298,14 +323,13 @@ function editarRepuestos(\PDO $pdo, object $usuarioAuth): void
         $subtotal += $repuesto['total'];
     }
     unset($repuesto);
-    $monto = round($subtotal, 2);
     $repuestosJson = json_encode($listaRepuestos, JSON_UNESCAPED_UNICODE);
 
     $pdo->beginTransaction();
 
     try {
         $stmt = $pdo->prepare(
-            'SELECT co.id, co.abono
+            'SELECT co.id, co.abono, co.iva_porcentaje
              FROM cotizacion co
              JOIN orden_servicio os ON os.id = co.orden_id
              JOIN articulo a ON a.id = os.articulo_id
@@ -323,11 +347,17 @@ function editarRepuestos(\PDO $pdo, object $usuarioAuth): void
             return;
         }
 
+        $totales = CalculadoraCotizacion::calcularTotales($subtotal, (float) $cotizacion['iva_porcentaje']);
+        $subtotal = $totales['subtotal'];
+        $iva = $totales['iva'];
+        $monto = $totales['monto'];
         $abono = min((float) $cotizacion['abono'], $monto);
 
         $pdo->prepare(
-            'UPDATE cotizacion SET repuestos = ?, monto = ?, subtotal = ?, iva = 0, abono = ? WHERE id = ?'
-        )->execute([$repuestosJson, $monto, $subtotal, $abono, $cotizacion['id']]);
+            'UPDATE cotizacion
+             SET repuestos = ?, monto = ?, subtotal = ?, iva = ?, abono = ?
+             WHERE id = ?'
+        )->execute([$repuestosJson, $monto, $subtotal, $iva, $abono, $cotizacion['id']]);
 
         $pdo->prepare('DELETE FROM cotizacion_detalle WHERE cotizacion_id = ?')->execute([$cotizacion['id']]);
         $stmtDetalle = $pdo->prepare(
@@ -374,7 +404,13 @@ function editarRepuestos(\PDO $pdo, object $usuarioAuth): void
         )->execute([$ordenId, $estadoActual, $comentario, $usuarioAuth->sub]);
 
         $pdo->commit();
-        echo json_encode(['orden_id' => $ordenId, 'monto' => $monto, 'subtotal' => $subtotal], JSON_UNESCAPED_UNICODE);
+        echo json_encode([
+            'orden_id' => $ordenId,
+            'monto' => $monto,
+            'subtotal' => $subtotal,
+            'iva' => $iva,
+            'iva_porcentaje' => (float) $cotizacion['iva_porcentaje'],
+        ], JSON_UNESCAPED_UNICODE);
     } catch (\Exception $e) {
         $pdo->rollBack();
         error_log('Error al editar repuestos: ' . $e->getMessage());
