@@ -20,7 +20,7 @@ const ESTADOS_CON_MENSAJE = ['recibido', 'cotizado', 'listo_para_entregar'];
 
 function mensajeAvisoCreacion(orden) {
   return [
-    `Hola ${orden.cliente_nombre || orden.cliente_empresa || 'cliente'}, te contactamos desde Expertools.`,
+    `Hola ${orden.cliente_nombre || orden.cliente_empresa || 'cliente'}, te contactamos desde TOOL360.`,
     'Registramos el ingreso de tu equipo para servicio técnico.',
     '',
     `- Código de seguimiento: ${orden.codigo_seguimiento}`,
@@ -39,13 +39,13 @@ function mensajeAvisoCreacion(orden) {
 
 function mensajeAvisoEntrega(orden) {
   return [
-    `Hola ${orden.cliente_nombre || orden.cliente_empresa || 'cliente'}, te contactamos desde Expertools.`,
+    `Hola ${orden.cliente_nombre || orden.cliente_empresa || 'cliente'}, te contactamos desde TOOL360.`,
     'Tu equipo ya está listo para entregar.',
     '',
     `- Código de seguimiento: ${orden.codigo_seguimiento}`,
     `- Artículo: ${orden.articulo_tipo}${orden.marca ? ` ${orden.marca}` : ''}${orden.modelo ? ` ${orden.modelo}` : ''}`,
     '',
-    'Gracias por confiar en ExperTools. Por favor, acércate a nuestras instalaciones para recoger tu equipo.',
+    'Gracias por confiar en TOOL360. Por favor, acércate a nuestras instalaciones para recoger tu equipo.',
     '',
     textoSeguimiento(orden.codigo_seguimiento),
     '',
@@ -57,7 +57,7 @@ function mensajeAvisoEntrega(orden) {
 function mensajeCotizacion(orden, cotizacion) {
   const repuestos = Array.isArray(cotizacion.repuestos) ? cotizacion.repuestos : [];
   return [
-    `Hola ${orden.cliente_nombre || orden.cliente_empresa || 'cliente'}, te contactamos desde Expertools.`,
+    `Hola ${orden.cliente_nombre || orden.cliente_empresa || 'cliente'}, te contactamos desde TOOL360.`,
     '*Cotización de servicio:*',
     '',
     `- Código: ${orden.codigo_seguimiento}`,

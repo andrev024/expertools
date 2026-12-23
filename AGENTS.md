@@ -11,7 +11,7 @@ Antes de cambiar una parte del sistema, consulta la documentación pertinente: [
 
 ## Convenciones y precauciones
 
-- Mantén la identidad real de Expertools en cambios visuales: reutiliza el logo existente, el turquesa `#4C9E9E` y el blanco, y aplica los cambios de forma consistente en las vistas afectadas. Evita sustituir la marca por contenido genérico.
+- Mantén la identidad real de TOOL360 en cambios visuales: reutiliza el logo existente, el turquesa `#4C9E9E` y el blanco, y aplica los cambios de forma consistente en las vistas afectadas. Evita sustituir la marca por contenido genérico.
 - Los estilos activos están en `frontend/src/index.css`, importado desde `main.jsx`; `App.css` no está importado. Los botones neutros deben usar `button-quiet` por la regla global de botones.
 - Reutiliza `frontend/src/utils/whatsapp.js` para enlaces, teléfonos y mensajes. Si una acción abre WhatsApp tras una llamada asíncrona, crea la ventana sincrónicamente antes del `await` para evitar que el navegador bloquee el popup.
 - Las cotizaciones actualmente no calculan IVA; el campo de base de datos se conserva por compatibilidad. No lo reincorpores sin cambiar explícitamente la regla de negocio.

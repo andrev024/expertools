@@ -25,6 +25,11 @@ Content-Type: application/json
 | Marca | `marca.php` | Consultar y actualizar los datos comerciales de la ferretería |
 | Logo | `marca_logo.php` | Subir, consultar o quitar el logo privado de la ferretería |
 
+La búsqueda opcional de clientes, `GET /clientes.php?buscar=<texto>`, no
+distingue mayúsculas de minúsculas, busca coincidencias parciales en nombre,
+empresa, correo, teléfonos y cédula, y permite varios términos separados por
+espacios.
+
 ## Aislamiento por ferretería
 
 Cada usuario pertenece a una sola ferretería. Clientes, artículos, órdenes,

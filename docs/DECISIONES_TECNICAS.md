@@ -25,7 +25,7 @@ pueden repetirse entre ferreterías; el seguimiento público los desambigua con
 un `slug` en el enlace.
 
 La migración `database/migration_v6_multiempresa.sql` asigna todos los datos
-existentes a la cuenta inicial `Expertools`. Debe revisarse y probarse con un
+existentes a la cuenta inicial `TOOL360`. Debe revisarse y probarse con un
 respaldo antes de aplicarla manualmente; Terraform administra infraestructura,
 no ejecuta migraciones de esquema.
 

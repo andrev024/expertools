@@ -4,7 +4,7 @@ This template provides a minimal setup to get React working in Vite with HMR and
 
 Currently, two official plugins are available:
 
-## Expertools - frontend
+## TOOL360 - frontend
 
 Aplicacion React para la gestion de ordenes de reparacion y el seguimiento publico de articulos.
 

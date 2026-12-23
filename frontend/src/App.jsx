@@ -31,7 +31,7 @@ function Encabezado({ usuario, logout }) {
     const url = URL.createObjectURL(archivo);
     const enlace = document.createElement('a');
     enlace.href = url;
-    enlace.download = 'expertools-respaldo.sql';
+    enlace.download = 'tool360-respaldo.sql';
     enlace.click();
     URL.revokeObjectURL(url);
   }
@@ -76,7 +76,7 @@ function Panel() {
       <Encabezado usuario={usuario} logout={logout} />
       <main className="page-content container">
         <div className="page-intro">
-          <span className="eyebrow text-uppercase fw-semibold">Expertools / {formatearRol(usuario.rol)}</span>
+          <span className="eyebrow text-uppercase fw-semibold">TOOL360 / {formatearRol(usuario.rol)}</span>
           <h1 className="display-5 fw-semibold">Panel de operaciones</h1>
           <p className="page-lead text-secondary">Gestiona cada servicio con claridad, desde la recepción hasta la entrega.</p>
         </div>
@@ -103,7 +103,7 @@ function PaginaUsuarios() {
       <Encabezado usuario={usuario} logout={logout} />
       <main className="page-content container">
         <div className="page-intro">
-          <span className="eyebrow text-uppercase fw-semibold">Expertools / administración</span>
+          <span className="eyebrow text-uppercase fw-semibold">TOOL360 / administración</span>
           <h1 className="display-5 fw-semibold">Gestión de usuarios</h1>
           <p className="page-lead text-secondary">Administra las cuentas que pueden acceder al sistema.</p>
         </div>
@@ -127,7 +127,7 @@ function PaginaMarca() {
       <Encabezado usuario={usuario} logout={logout} />
       <main className="page-content container">
         <div className="page-intro">
-          <span className="eyebrow text-uppercase fw-semibold">Expertools / administración</span>
+          <span className="eyebrow text-uppercase fw-semibold">TOOL360 / administración</span>
           <h1 className="display-5 fw-semibold">Marca del negocio</h1>
           <p className="page-lead text-secondary">Configura los datos comerciales y el logo que aparecerán en los comprobantes de esta ferretería.</p>
         </div>

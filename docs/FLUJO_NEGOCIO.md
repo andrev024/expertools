@@ -1,6 +1,6 @@
 # Flujo de negocio
 
-Expertools registra una orden de servicio desde el ingreso del articulo hasta su entrega.
+TOOL360 registra una orden de servicio desde el ingreso del articulo hasta su entrega.
 
 ## Ciclo de una orden
 

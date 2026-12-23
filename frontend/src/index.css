@@ -110,7 +110,7 @@ code {
   background: var(--code-bg);
 }
 
-/* Expertools visual system */
+/* TOOL360 visual system */
 :root {
   --text: #526467;
   --text-h: #18383b;
@@ -156,7 +156,7 @@ input, select, textarea {
 }
 input:focus, select:focus, textarea:focus { outline: 3px solid rgba(229, 107, 69, .2); border-color: var(--accent); }
 
-/* Expertools UI layer: Bootstrap foundation plus restrained corporate styling. */
+/* TOOL360 UI layer: Bootstrap foundation plus restrained corporate styling. */
 :root {
   --text: #495057;
   --text-h: #263238;
@@ -361,10 +361,7 @@ button:not(.button-quiet):hover, .button-primary:hover { background: var(--accen
 .panel-secciones .resumen-chip-button strong { color: inherit; }
 .panel-seccion-contenido[hidden] { display: none !important; }
 .panel-lista-ordenes {
-  max-height: 65vh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 0 8px 8px 0;
+  padding-bottom: 8px;
 }
 .filtros-bar { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
 .filtro-campo { display: flex; flex-direction: column; gap: 4px; }
@@ -396,9 +393,6 @@ button:not(.button-quiet):hover, .button-primary:hover { background: var(--accen
 .antiguedad-valor.antiguedad-amarilla { background-color: #fff3cd; color: #7a5c00; }
 .antiguedad-valor.antiguedad-naranja { background-color: #ffe0b2; color: #7a3d00; }
 .antiguedad-valor.antiguedad-roja { background-color: #f8d7da; color: #842029; }
-.th-ordenable { padding: 0 !important; }
-.th-sort-btn { display: block; width: 100%; min-height: auto; padding: 15px 16px; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; font-weight: 700; text-align: left; }
-.th-sort-btn:hover { background: #e9ecef; }
 .accion-btn-compacta { display: inline-flex; align-items: center; gap: 6px; min-height: auto; padding: 7px 12px; font-size: 12.5px; }
 
 .order-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 10px; }

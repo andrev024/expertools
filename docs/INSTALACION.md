@@ -39,7 +39,7 @@ Antes de aplicarla en producción:
 
 1. Genera y verifica un respaldo recuperable de Aiven.
 2. Pruébala en una copia de la base y confirma que usuarios, clientes y
-   órdenes quedan asociados a la ferretería inicial `Expertools`, y que el
+   órdenes quedan asociados a la ferretería inicial `TOOL360`, y que el
    consecutivo se inicializa desde el mayor código existente más uno.
 3. Asegura una ventana de mantenimiento: la migración incluye cambios DDL de
    MySQL y no es reversible con un simple `ROLLBACK`. Pausa temporalmente las
@@ -63,6 +63,26 @@ Calcula el siguiente número desde las órdenes `TL-*` existentes; si no existen
 la primera orden será `TL-000`. Los códigos históricos no se modifican.
 Verifica el prefijo y el contador en `ferreteria` antes de volver a habilitar
 las escrituras. No ejecutes ambas migraciones sobre la misma base.
+
+### Nombre comercial TOOL360
+
+Después de aplicar la migración v7, ejecuta una sola vez
+`database/migration_v8_tool360_brand.sql`. Esta migración cambia el nombre
+comercial visible de la cuenta con slug `expertools` a `TOOL360`, que aparece
+en los PDF y datos de marca de la aplicación. Mantiene el slug técnico para no
+alterar enlaces ni configuración de despliegue.
+
+### Cierre de órdenes anteriores a TL
+
+Antes de crear nuevas órdenes con códigos `TL-*`, respalda la base, pausa las
+escrituras y ejecuta una sola vez
+`database/migration_v9_entregar_ordenes_anteriores_tl.sql`. Marca como
+entregadas todas las órdenes de la cuenta con slug `expertools` cuyo código no
+empiece por `TL-`, registra el cambio en el historial y completa
+`fecha_entrega` si estaba vacía. No modifica órdenes `TL-*` ni repite el
+historial de las que ya estaban entregadas. Esta acción incluye cualquier
+orden antigua que estuviera activa; verifica primero que ese sea el resultado
+deseado y que el respaldo sea recuperable.
 
 ### Crear la cuenta y el primer administrador
 

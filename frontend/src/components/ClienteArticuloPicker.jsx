@@ -49,6 +49,8 @@ function articulosUnicos(articulos) {
 
 function ClienteArticuloPicker({ onArticuloSeleccionado }) {
   const [busqueda, setBusqueda] = useState('');
+  const [busquedaRealizada, setBusquedaRealizada] = useState(false);
+  const [buscandoClientes, setBuscandoClientes] = useState(false);
   const [clientes, setClientes] = useState([]);
   const [paginaClientes, setPaginaClientes] = useState(1);
   const [clienteSeleccionado, setClienteSeleccionado] = useState(null);
@@ -102,14 +104,19 @@ function ClienteArticuloPicker({ onArticuloSeleccionado }) {
     setModeloLibre('');
   }
 
-  async function buscarClientes() {
+  async function buscarClientes(evento) {
+    evento.preventDefault();
     setError('');
+    setBuscandoClientes(true);
     try {
       const datos = await apiFetch(`clientes.php?buscar=${encodeURIComponent(busqueda)}`);
       setClientes(clientesUnicos(datos));
       setPaginaClientes(1);
+      setBusquedaRealizada(true);
     } catch (err) {
       setError(err.message);
+    } finally {
+      setBuscandoClientes(false);
     }
   }
 
@@ -325,16 +332,33 @@ function ClienteArticuloPicker({ onArticuloSeleccionado }) {
       {!clienteSeleccionado && !creandoNuevo && (
       <>
       <h3>1. Buscar cliente</h3>
-      <div>
+      <form className="cliente-busqueda" role="search" onSubmit={buscarClientes}>
         <input
           type="text"
-          placeholder="Nombre o teléfono del cliente"
+          placeholder="Nombre, empresa, teléfono, correo o cédula"
+          aria-label="Buscar cliente por nombre, empresa, teléfono, correo o cédula"
           value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
+          onChange={(e) => {
+            setBusqueda(e.target.value);
+            setClientes([]);
+            setBusquedaRealizada(false);
+            setError('');
+          }}
+          disabled={buscandoClientes}
           style={{ width: '60%', marginRight: '8px' }}
         />
-        <button type="button" onClick={buscarClientes}>Buscar</button>
-      </div>
+        <button type="submit" disabled={buscandoClientes}>
+          {buscandoClientes ? 'Buscando…' : 'Buscar'}
+        </button>
+      </form>
+      <small className="text-secondary d-block mt-1">
+        La búsqueda no distingue mayúsculas de minúsculas y acepta varias palabras.
+      </small>
+      {busquedaRealizada && clientes.length === 0 && (
+        <p role="status" className="text-secondary mt-2">
+          No se encontraron clientes. Prueba con otro dato o registra un cliente nuevo.
+        </p>
+      )}
 
       {clientes.length > 0 && (
         <div className="orders-table-wrapper clientes-resultados-wrapper">

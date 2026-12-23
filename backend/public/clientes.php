@@ -232,18 +232,31 @@ function buscarClienteDuplicado(\PDO $pdo, int $ferreteriaId, ?string $correo, ?
 
 function listarClientes(\PDO $pdo, int $ferreteriaId): void
 {
-    // Busqueda opcional: /clientes.php?buscar=juan
-    $buscar = $_GET['buscar'] ?? null;
+    // Busqueda opcional: /clientes.php?buscar=juan perez
+    $buscar = trim((string) ($_GET['buscar'] ?? ''));
+    $terminos = preg_split('/\s+/u', $buscar, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
-    if ($buscar) {
+    if ($terminos) {
+        $columnas = ['nombre', 'empresa', 'correo', 'telefono', 'telefono_2', 'cedula'];
+        $condiciones = [];
+        $parametros = [$ferreteriaId];
+
+        foreach ($terminos as $termino) {
+            $termino = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $termino);
+            $alternativas = [];
+            foreach ($columnas as $columna) {
+                $alternativas[] = "LOWER(COALESCE({$columna}, '')) LIKE LOWER(?) ESCAPE '!'";
+                $parametros[] = "%{$termino}%";
+            }
+            $condiciones[] = '(' . implode(' OR ', $alternativas) . ')';
+        }
+
         $stmt = $pdo->prepare(
             'SELECT * FROM cliente
-             WHERE ferreteria_id = ?
-               AND (nombre LIKE ? OR empresa LIKE ? OR correo LIKE ? OR telefono LIKE ? OR cedula LIKE ?)
+             WHERE ferreteria_id = ? AND ' . implode(' AND ', $condiciones) . '
              ORDER BY COALESCE(NULLIF(nombre, \'\'), empresa)'
         );
-        $like = "%{$buscar}%";
-        $stmt->execute([$ferreteriaId, $like, $like, $like, $like, $like]);
+        $stmt->execute($parametros);
     } else {
         $stmt = $pdo->prepare('SELECT * FROM cliente WHERE ferreteria_id = ? ORDER BY nombre');
         $stmt->execute([$ferreteriaId]);

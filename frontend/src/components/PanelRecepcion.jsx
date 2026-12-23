@@ -38,6 +38,14 @@ function fechaEstado(orden) {
   return orden.estado_desde || orden.fecha_ingreso;
 }
 
+function ordenarOrdenesMasRecientes(ordenes) {
+  return [...ordenes].sort((a, b) => {
+    const fechaA = parsearFechaBogota(a.fecha_ingreso)?.getTime() ?? 0;
+    const fechaB = parsearFechaBogota(b.fecha_ingreso)?.getTime() ?? 0;
+    return fechaB - fechaA || Number(b.id) - Number(a.id);
+  });
+}
+
 // Cubre estados finales y variantes historicas migradas en mayusculas
 // (ENTREGADA, ENTREGADO Y PAGADO, CHATARRA, NO AUTORIZADO, etc.)
 function esEstadoFinalizado(estado) {
@@ -121,7 +129,6 @@ function PanelRecepcion() {
   const [filtroTipo, setFiltroTipo] = useState('todos');
   const [filtroUbicacion, setFiltroUbicacion] = useState('todas');
   const [filtroResumen, setFiltroResumen] = useState('todas');
-  const [ordenCodigo, setOrdenCodigo] = useState('desc');
   const [editandoUbicacion, setEditandoUbicacion] = useState(null);
   const [ubicaciones, setUbicaciones] = useState({});
   const [paginaOrdenes, setPaginaOrdenes] = useState(1);
@@ -134,7 +141,7 @@ function PanelRecepcion() {
   async function cargarOrdenes() {
     try {
       const datos = await apiFetch('ordenes.php');
-      setOrdenes(datos);
+      setOrdenes(ordenarOrdenesMasRecientes(datos));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -149,13 +156,13 @@ function PanelRecepcion() {
 
   function abrirAvisoEntrega(orden, ventanaWhatsapp) {
     const mensaje = [
-      `Hola ${orden.cliente_nombre || orden.cliente_empresa || 'cliente'}, te contactamos desde Expertools.`,
+      `Hola ${orden.cliente_nombre || orden.cliente_empresa || 'cliente'}, te contactamos desde TOOL360.`,
       'Tu equipo ya está listo para entregar.',
       '',
       `- Código de seguimiento: ${orden.codigo_seguimiento}`,
       `- Artículo: ${orden.articulo_tipo}${orden.marca ? ` ${orden.marca}` : ''}${orden.modelo ? ` ${orden.modelo}` : ''}`,
       '',
-      'Gracias por confiar en ExperTools. Por favor, acércate a nuestras instalaciones para recoger tu equipo.',
+      'Gracias por confiar en TOOL360. Por favor, acércate a nuestras instalaciones para recoger tu equipo.',
       '',
       textoSeguimiento(orden.codigo_seguimiento),
       '',
@@ -170,7 +177,7 @@ function PanelRecepcion() {
   // información de recepción y el link para hacerle seguimiento.
   function abrirAvisoCreacion(orden, ventanaWhatsapp) {
     const mensaje = [
-      `Hola ${orden.cliente_nombre || orden.cliente_empresa || 'cliente'}, te contactamos desde Expertools.`,
+      `Hola ${orden.cliente_nombre || orden.cliente_empresa || 'cliente'}, te contactamos desde TOOL360.`,
       'Registramos el ingreso de tu equipo para servicio técnico.',
       '',
       `- Código de seguimiento: ${orden.codigo_seguimiento}`,
@@ -250,7 +257,7 @@ function PanelRecepcion() {
       if (respuesta === 'aprobada' && orden) {
         if (ventanaWhatsapp) {
           const mensaje = [
-            `Hola ${orden.cliente_nombre || orden.cliente_empresa || 'cliente'}, te contactamos desde Expertools.`,
+            `Hola ${orden.cliente_nombre || orden.cliente_empresa || 'cliente'}, te contactamos desde TOOL360.`,
             'Confirmamos que autorizaste la reparación. Ya estamos trabajando en tu equipo.',
             '',
             `- Código: ${orden.codigo_seguimiento}`,
@@ -308,7 +315,7 @@ function PanelRecepcion() {
       // Recargamos para obtener los datos completos (cliente, artículo, accesorios)
       // de la orden recién creada y así poder avisarle por WhatsApp con toda la info.
       const listaActualizada = await apiFetch('ordenes.php');
-      setOrdenes(listaActualizada);
+      setOrdenes(ordenarOrdenesMasRecientes(listaActualizada));
       const ordenCreada = listaActualizada.find((o) => String(o.id) === String(resultado.id));
       if (ordenCreada) {
         abrirAvisoCreacion(ordenCreada, ventanaWhatsapp);
@@ -373,14 +380,7 @@ function PanelRecepcion() {
     .filter((orden) => coincideTextoBusqueda(orden, busquedaTexto))
     .filter((orden) => filtroEstado === 'todos' || normalizarEstado(orden.estado_actual) === filtroEstado)
     .filter((orden) => filtroTipo === 'todos' || normalizarTipoOrden(orden.tipo) === filtroTipo)
-    .filter((orden) => filtroUbicacion === 'todas' || normalizarTextoFiltro(orden.ubicacion) === filtroUbicacion)
-    .sort((a, b) => {
-      if (ordenCodigo) {
-        const comparacion = String(a.codigo_seguimiento || '').localeCompare(String(b.codigo_seguimiento || ''), undefined, { numeric: true, sensitivity: 'base' });
-        return ordenCodigo === 'asc' ? comparacion : -comparacion;
-      }
-      return 0;
-    });
+    .filter((orden) => filtroUbicacion === 'todas' || normalizarTextoFiltro(orden.ubicacion) === filtroUbicacion);
 
   const ORDENES_POR_PAGINA = 10;
   const totalPaginasOrdenes = Math.max(1, Math.ceil(ordenesTabla.length / ORDENES_POR_PAGINA));
@@ -680,15 +680,7 @@ function PanelRecepcion() {
           <table className="orders-table ordenes-tabla table table-hover table-striped align-middle">
             <thead>
               <tr>
-                <th className="fw-semibold th-ordenable">
-                  <button
-                    type="button"
-                    className="button-quiet th-sort-btn"
-                    onClick={() => setOrdenCodigo((actual) => (actual === 'asc' ? 'desc' : 'asc'))}
-                  >
-                    Código {ordenCodigo === 'asc' ? '↑' : ordenCodigo === 'desc' ? '↓' : ''}
-                  </button>
-                </th>
+                <th className="fw-semibold">Código</th>
                 <th className="fw-semibold">Artículo</th>
                 <th className="fw-semibold">Cliente</th>
                 <th className="fw-semibold">Ubicación</th>

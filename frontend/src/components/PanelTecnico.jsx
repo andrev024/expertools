@@ -263,7 +263,7 @@ function PanelTecnico() {
         await descargarFacturaOrden({ orden, cotizacion, sufijo: 'cotizacion' });
       }
       const mensaje = [
-        `Hola ${orden?.cliente_nombre || 'cliente'}, te contactamos desde Expertools.`,
+        `Hola ${orden?.cliente_nombre || 'cliente'}, te contactamos desde TOOL360.`,
         '*Cotización de servicio:*',
         '',
         `- Código: ${orden?.codigo_seguimiento || ordenId}`,
@@ -309,7 +309,7 @@ function PanelTecnico() {
       if (respuesta === 'aprobada' && orden) {
         if (ventanaWhatsapp) {
           const mensaje = [
-            `Hola ${orden.cliente_nombre || orden.cliente_empresa || 'cliente'}, te contactamos desde Expertools.`,
+            `Hola ${orden.cliente_nombre || orden.cliente_empresa || 'cliente'}, te contactamos desde TOOL360.`,
             'Confirmamos que autorizaste la reparación. Ya estamos trabajando en tu equipo.',
             '',
             `- Código: ${orden.codigo_seguimiento}`,
