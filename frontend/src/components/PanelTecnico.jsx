@@ -6,7 +6,7 @@ import EditorRepuestos from './EditorRepuestos';
 import CambioEstadoAdmin from './CambioEstadoAdmin';
 import OrdenAcordeon from './OrdenAcordeon';
 import MenuAcciones from './MenuAcciones';
-import { abrirWhatsapp, ENLACE_UBICACION, ENLACE_INSTAGRAM } from '../utils/whatsapp';
+import { abrirWhatsapp } from '../utils/whatsapp';
 import { descargarFacturaOrden } from '../utils/pdf';
 import { formatearFechaBogota, parsearFechaBogota } from '../utils/fecha';
 
@@ -279,10 +279,6 @@ function PanelTecnico() {
         Number(form.abono || 0) > 0 ? `- Abono requerido: $${Number(form.abono).toLocaleString('es-CO')}` : '',
         '',
         'Por favor confírmanos por este medio si autorizas la reparación, recuerda que la reparacion no inicia si no se recibe el abono en caso de que lo requiera.',
-        '',
-        '',
-        `Instagram: ${ENLACE_INSTAGRAM}`,
-        `Ubicación: ${ENLACE_UBICACION}`,
       ].join('\n');
       abrirWhatsapp(ventanaWhatsapp, orden?.cliente_telefono, mensaje);
       cargarOrdenes();

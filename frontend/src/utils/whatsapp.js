@@ -1,9 +1,3 @@
-// Formato "legacy" de Google Maps (maps.google.com/?q=...): a diferencia de
-// /maps/search/?api=1&query=..., este SÍ genera una miniatura de mapa en la
-// vista previa del link dentro de WhatsApp (funciona en Android e iPhone).
-export const ENLACE_UBICACION = 'https://maps.google.com/?q=ExperTools%20Reparaci%C3%B3n%20Mantenimiento%20y%20Venta%20de%20Herramientas%2C%20Bogot%C3%A1';
-export const ENLACE_INSTAGRAM = 'https://www.instagram.com/expertools_herramientas';
-
 // Normaliza un teléfono colombiano de 10 dígitos (celular) al formato
 // internacional que espera wa.me (57XXXXXXXXXX). Si no aplica, lo deja igual.
 export function telefonoWhatsapp(telefono) {

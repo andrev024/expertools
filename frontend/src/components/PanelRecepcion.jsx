@@ -13,7 +13,7 @@ import {
   normalizarTextoFiltro,
   normalizarTipoOrden,
 } from '../utils/textoUI';
-import { abrirWhatsapp, ENLACE_UBICACION, ENLACE_INSTAGRAM, formatearAccesorios } from '../utils/whatsapp';
+import { abrirWhatsapp, formatearAccesorios } from '../utils/whatsapp';
 import { descargarFacturaOrden, obtenerCotizacionOrden } from '../utils/pdf';
 import { formatearFechaBogota, parsearFechaBogota } from '../utils/fecha';
 
@@ -163,10 +163,6 @@ function PanelRecepcion() {
       `- Artículo: ${orden.articulo_tipo}${orden.marca ? ` ${orden.marca}` : ''}${orden.modelo ? ` ${orden.modelo}` : ''}`,
       '',
       'Gracias por confiar en TOOL360. Por favor, acércate a nuestras instalaciones para recoger tu equipo.',
-      '',
-      '',
-      `Instagram: ${ENLACE_INSTAGRAM}`,
-      `Ubicación: ${ENLACE_UBICACION}`,
     ].join('\n');
 
     abrirWhatsapp(ventanaWhatsapp, orden.cliente_telefono, mensaje);
@@ -185,10 +181,6 @@ function PanelRecepcion() {
       orden.accesorios?.length ? `- Accesorios recibidos:\n${formatearAccesorios(orden.accesorios)}` : '',
       '',
       'Te avisaremos por este medio cuando tengamos el diagnóstico y la cotización.',
-      '',
-      '',
-      `Instagram: ${ENLACE_INSTAGRAM}`,
-      `Ubicación: ${ENLACE_UBICACION}`,
     ].filter(Boolean).join('\n');
 
     abrirWhatsapp(ventanaWhatsapp, orden.cliente_telefono, mensaje);
